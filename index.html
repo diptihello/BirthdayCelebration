@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemi birthday party host</title>
+<meta name="claude:search" content="A voice assistant called Gemi that helps a host run a birthday party. The host sets guest count, age group, games, event order and birthday songs, then Gemi listens for commands, welcomes arriving guests by name and keeps asking whether to start the games. Bright party-themed page with a large talking orb, setup tabs and a live timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1f2a);--ink:light-dark(#10232e,#eef6f8);--soft:light-dark(#4c6470,#a9c0c8);
+--band:light-dark(#0b7a75,#0a4f4c);--bandInk:#fff;--sun:#ffd23f;--hot:#ff4f6d;
+--card:light-dark(#f3fbfa,#132b38);--line:light-dark(#cfe6e4,#24485a);--chip:light-dark(#fff6d1,#3a3415)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}
+h3{font-size:19px}
+p{margin:.3em 0}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:2px solid transparent;padding:8px 16px;cursor:pointer;font-weight:700;background:var(--sun);color:#10232e}
+button.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+button.hot{background:var(--hot);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input,select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px;width:100%}
+label{font-weight:700;font-size:14px;display:block}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+
+/* hero */
+.hero{background:var(--band);color:var(--bandInk);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center;padding-block:28px 34px}
+.confetti{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.stage{position:relative;display:grid;place-items:center;min-height:300px}
+.orb{width:min(250px,60vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b0,var(--sun) 45%,#f2a900);box-shadow:0 0 0 14px rgba(255,210,63,.18),0 0 0 30px rgba(255,210,63,.08);display:grid;place-items:center;position:relative}
+.orb .face{display:flex;gap:34px}
+.orb .face i{width:18px;height:26px;border-radius:9px;background:#10232e;display:block}
+.orb .mouth{position:absolute;bottom:30%;left:50%;width:58px;height:22px;margin-left:-29px;border-bottom:7px solid #10232e;border-radius:0 0 40px 40px}
+.orb.listen{animation:pulse 1.6s ease-in-out infinite}
+.orb.talk .mouth{animation:talk .25s ease-in-out infinite alternate}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(255,210,63,.28),0 0 0 44px rgba(255,210,63,.1)}}
+@keyframes talk{to{height:34px;border-radius:0 0 50px 50px}}
+.hat{position:absolute;top:-58px;left:50%;margin-left:-6px;width:0;height:0;border-left:42px solid transparent;border-right:42px solid transparent;border-bottom:78px solid var(--hot);transform:translateX(-36px) rotate(-12deg)}
+.hat::after{content:"";position:absolute;top:-14px;left:-10px;width:20px;height:20px;border-radius:50%;background:#fff}
+.name{margin-top:16px;font-family:Fredoka;font-size:20px}
+.bubble{background:#fff;color:#10232e;border-radius:22px;padding:18px 20px;font-size:clamp(18px,2.4vw,22px);font-weight:700;position:relative;min-height:84px}
+.bubble::before{content:"";position:absolute;left:-14px;top:30px;border:14px solid transparent;border-right-color:#fff;border-left:0}
+.heard{margin-top:12px;font-size:15px;opacity:.9;min-height:1.4em}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ctrl button.ghost{border-color:rgba(255,255,255,.5);color:#fff}
+.game{margin-top:14px;background:rgba(0,0,0,.25);border-radius:18px;padding:14px 16px}
+.gTop{display:flex;justify-content:space-between;gap:10px;font-family:Fredoka;font-size:20px}
+#gTime{color:var(--sun)}
+#gBig{font-family:Fredoka;font-size:clamp(40px,8vw,72px);line-height:1.05;color:var(--sun);margin-top:6px;overflow-wrap:anywhere}
+#gSmall{font-weight:700;opacity:.9}
+.game .ctrl{margin-top:10px}
+.say{display:flex;gap:8px;margin-top:12px}
+.say input{background:rgba(255,255,255,.95);color:#10232e;border-color:transparent}
+.status{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:rgba(0,0,0,.22);border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700}
+.hero h1{font-size:clamp(32px,5vw,52px);margin-bottom:12px}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+.tabs button{background:transparent;color:var(--soft);border-radius:0;border:0;border-bottom:4px solid transparent;flex:none}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--hot)}
+section{padding-block:28px 40px}
+section[hidden]{display:none}
+.lead{color:var(--soft);max-width:70ch;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px 18px;max-width:980px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card.on{border-color:var(--hot)}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.card input[type=checkbox]{width:26px;height:26px;min-height:0;accent-color:var(--hot);flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.meta span{background:var(--chip);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:700}
+.mat{font-size:14px;color:var(--soft)}
+.guess{font-size:13px;color:var(--soft);font-style:italic}
+ol.order{list-style:none;padding:0;margin:0;max-width:820px;display:grid;gap:8px}
+ol.order .tm{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:4px}ol.order .tm label{font-size:13px;font-weight:600;color:var(--soft)}ol.order .tm input{width:84px;min-height:40px;display:block}ol.order .tm button{min-height:40px;padding:4px 10px}
+ol.order li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+ol.order .t{font-family:Fredoka;font-size:20px;color:var(--hot)}
+ol.order .gap{background:transparent;border:2px dashed var(--line);padding:4px 10px;font-size:14px;color:var(--soft)}
+ol.order li.now{border-color:var(--sun);box-shadow:0 0 0 3px var(--sun)}
+ol.order li.done{opacity:.55}
+.mv{display:flex;gap:4px}.mv button{min-width:44px;padding:4px}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;max-width:820px;display:flex;margin:6px 0 16px}
+.bar b{display:block;height:100%}
+.log{max-width:820px;display:grid;gap:6px;padding:0;list-style:none;margin:0}
+.log li{padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.log li.me{background:var(--chip)}
+.log small{color:var(--soft);margin-right:8px}
+.cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin:12px 0 26px}
+.cmds div{border-left:5px solid var(--sun);padding:6px 12px;background:var(--card);border-radius:0 12px 12px 0}
+.cmds b{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:14px 0}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.stage{min-height:250px}.bubble::before{display:none}}
+@media(prefers-reduced-motion:reduce){.orb.listen,.orb.talk .mouth{animation:none}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg class="confetti" id="conf" aria-hidden="true"></svg>
+<div class="wrap">
+  <div class="stage">
+    <div class="orb" id="orb"><span class="hat"></span><div class="face"><i></i><i></i></div><span class="mouth"></span></div>
+    <div class="name">Gemi, your party host</div>
+  </div>
+  <div>
+    <h1 id="title">Let's get the party going</h1>
+    <div class="bubble" id="bubble" aria-live="polite">Hi! I'm Gemi. Fill in the party details below, then press Start party mode and I'll listen.</div>
+    <div class="heard" id="heard"></div>
+    <div class="ctrl">
+      <button id="arm">Start party mode</button>
+      <button id="mic" class="ghost" hidden>Resume listening</button>
+      <button id="demo" class="ghost">Test the reminders (fast)</button>
+    </div>
+    <div class="game" id="game" hidden>
+      <div class="gTop"><b id="gName"></b><span id="gTime"></span></div>
+      <div id="gBig"></div><div id="gSmall"></div>
+      <div class="ctrl"><button id="gPause" class="ghost">Pause</button><button id="gSkip" class="ghost">Next round</button><button id="gStop" class="hot">Stop game</button></div>
+    </div>
+    <form class="say" id="sayForm">
+      <input id="sayIn" placeholder="Or type what you'd say, e.g. Here is Shravya" aria-label="Type a command">
+      <button>Say</button>
+    </form>
+    <div class="status" id="status"></div>
+  </div>
+</div>
+</header>
+
+<nav class="tabs"><div class="wrap" role="tablist" id="tabs"></div></nav>
+
+<main class="wrap">
+<section id="s-party">
+  <h2>Party details</h2>
+  <p class="lead">Gemi uses these to suggest games, build the timeline and know when to start asking about the games.</p>
+  <div class="f2">
+    <div><label for="kid">Birthday child's name</label><input id="kid" placeholder="e.g. Aarav"></div>
+    <div><label for="when">Party starts at</label><input id="when" type="datetime-local"></div>
+    <div><label for="guests">Number of people at the party</label><input id="guests" type="number" min="1" max="200" value="15"></div>
+    <div><label for="age">Age group of the children</label><select id="age"></select></div>
+  </div>
+  <h3 style="margin-top:26px">Start-the-games reminders</h3>
+  <div class="f2" style="margin-top:10px">
+    <div><label for="rLead">Start asking (minutes before party)</label><input id="rLead" type="number" min="0" max="240"></div>
+    <div><label for="rEvery">Ask again every (minutes)</label><input id="rEvery" type="number" min="1" max="120"></div>
+    <div><label for="rMax">Ask at most (times)</label><input id="rMax" type="number" min="1" max="50"></div>
+  </div>
+  <p class="note" id="remNote"></p>
+  <h3 style="margin-top:26px">What you can say</h3>
+  <div class="cmds" id="cmds"></div>
+</section>
+
+<section id="s-games" hidden>
+  <h2>Choose the games</h2>
+  <p class="lead" id="gamesLead"></p>
+  <div class="grid" id="games"></div>
+  <h3 style="margin-top:28px">Things to keep ready</h3>
+  <p class="lead">Combined list for the games you picked.</p>
+  <ul id="kit"></ul>
+</section>
+
+<section id="s-order" hidden>
+  <h2>Order of events</h2>
+  <p class="lead" id="orderLead">Move items up or down. Times are worked out from the party start time, including the gaps between games.</p>
+  <div class="bar" id="bar"></div>
+  <ol class="order" id="order"></ol>
+</section>
+
+<section id="s-songs" hidden>
+  <h2>Birthday playlist</h2>
+  <p class="lead">Pick the songs you'd like. When you say "Gemi, play a song", Gemi announces the next one on the list for you to play from your phone or speaker.</p>
+  <div class="grid" id="songs"></div>
+  <form class="row" id="addSong"><div style="flex:1 1 260px"><label for="newSong">Add your own song</label><input id="newSong" placeholder="Song title and artist"></div><button>Add</button></form>
+</section>
+
+<section id="s-log" hidden>
+  <h2>Party log</h2>
+  <p class="lead">Everything Gemi heard and said, newest first.</p>
+  <div class="row"><button class="ghost" id="clearLog">Clear log</button><button class="ghost" id="resetAll">Reset everything</button></div>
+  <ul class="log" id="log"></ul>
+</section>
+</main>
+
+<script>
+{
+const AGES=[["3-5","Ages 3 to 5"],["6-8","Ages 6 to 8"],["9-12","Ages 9 to 12"],["13+","Teens, 13 and up"],["mixed","Mixed ages, kids and adults"]];
+const GAMES=[
+{id:"musical-chairs",n:"Musical chairs",a:["3-5","6-8","9-12","mixed"],d:15,g:5,m:["Chairs (one fewer than players)","Music player and speaker"],h:"Walk round the chairs while music plays; grab a seat when it stops."},
+{id:"freeze-dance",n:"Freeze dance",a:["3-5","6-8","mixed"],d:10,g:5,m:["Music player and speaker","Open floor space"],h:"Dance while the music plays, freeze like a statue when it stops."},
+{id:"pass-parcel",n:"Pass the parcel",a:["3-5","6-8","mixed"],d:15,g:5,m:["Gift wrapped in many layers","Small treats between layers","Music player"],h:"Pass the parcel in a circle; whoever holds it when music stops unwraps a layer."},
+{id:"balloon-pop",n:"Balloon stomp",a:["3-5","6-8","9-12"],d:10,g:10,m:["2 balloons per child","String or yarn","Scissors"],h:"Tie a balloon to each ankle and try to pop others' while protecting your own. Gap allows for clean-up."},
+{id:"treasure",n:"Treasure hunt",a:["3-5","6-8","9-12"],d:20,g:10,m:["Picture or written clues","Small prizes or chocolates","Bags to collect"],h:"Follow clues around the house or garden to find the hidden treasure."},
+{id:"simon",n:"Simon says",a:["3-5","6-8"],d:10,g:5,m:["Nothing needed"],h:"Do the action only when it starts with 'Simon says'."},
+{id:"spoon-race",n:"Lemon and spoon race",a:["3-5","6-8","9-12"],d:15,g:5,m:["Spoons","Lemons or ping-pong balls","Tape for start and finish lines"],h:"Race to the finish with a lemon balanced on a spoon."},
+{id:"tattoo",n:"Pin the tail / Pin the candle",a:["3-5","6-8"],d:15,g:5,m:["Poster of an animal or cake","Paper tails or candles with tape","Blindfold"],h:"Blindfolded players stick the tail (or candle) as close to the right spot as they can."},
+{id:"dumb-c",n:"Dumb charades",a:["9-12","13+","mixed"],d:20,g:5,m:["Chits with movie or book names","Bowl","Timer"],h:"Act out a name without speaking while your team guesses."},
+{id:"quiz",n:"Birthday quiz",a:["9-12","13+","mixed"],d:15,g:5,m:["Quiz questions about the birthday child","Paper and pens","Small prizes"],h:"Teams answer questions about the birthday child and general fun facts."},
+{id:"tambola",n:"Tambola / Housie",a:["9-12","13+","mixed"],d:25,g:10,m:["Tambola tickets","Number caller or app","Pens or markers","Prizes for lines and full house"],h:"Mark called numbers on your ticket; claim lines and full house."},
+{id:"pictionary",n:"Pictionary",a:["6-8","9-12","13+","mixed"],d:20,g:5,m:["Whiteboard or chart paper","Markers","Word chits","Timer"],h:"Draw a word while your team guesses before the time runs out."},
+{id:"tug",n:"Tug of war",a:["6-8","9-12","13+"],d:10,g:10,m:["Long thick rope","Tape or chalk for centre line","Open outdoor space"],h:"Two teams pull the rope; first to drag the other over the line wins."},
+{id:"minute",n:"Minute-to-win-it challenges",a:["9-12","13+","mixed"],d:20,g:5,m:["Plastic cups","Cookies","Balloons","Ping-pong balls","Timer"],h:"Quick 60-second challenges like cup stacking or cookie-face."},
+{id:"murder",n:"Mafia / Murder mystery",a:["13+","mixed"],d:25,g:5,m:["Role chits","A narrator"],h:"Secret roles; the town tries to find the mafia before it's too late."},
+{id:"antakshari",n:"Antakshari",a:["9-12","13+","mixed"],d:20,g:5,m:["Nothing needed","Optional scoreboard"],h:"Teams sing songs starting with the last letter of the previous song."},
+{id:"craft",n:"Cupcake or mask decorating",a:["3-5","6-8","9-12"],d:20,g:10,m:["Plain cupcakes or paper masks","Icing, sprinkles or crayons and stickers","Napkins and wipes"],h:"Each child decorates their own and takes it home. Gap allows for clean-up."}];
+const SONGS=["Happy Birthday to You (traditional)","Baar Baar Din Yeh Aaye (Farz)","Tum Jiyo Hazaaron Saal (Sujata)","Happy Birthday by Stevie Wonder","Birthday by The Beatles","Birthday by Katy Perry","Celebration by Kool and the Gang","Happy by Pharrell Williams","Can't Stop the Feeling by Justin Timberlake","Best Day of My Life by American Authors","If You're Happy and You Know It (kids)","Hokey Cokey (kids)"];
+const FIXED=[{id:"x-welcome",n:"Guests arrive and settle in",d:15},{id:"x-cake",n:"Cake cutting and birthday song",d:15},{id:"x-food",n:"Food time",d:30},{id:"x-gifts",n:"Return gifts and goodbyes",d:10}];
+const WAKE=/\b(gemi|gemmy|gemmi|jemi|jemmy|jimmy|gimmy|jemmie|gemini|gami|jamie)\b/;
+const MIN=60000, KEY="gemi-party-v1";
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cap=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+
+let S={kid:"",when:"",guests:15,age:"6-8",games:[],order:[],songs:SONGS.slice(0,3),custom:[],log:[],dur:{},rem:{lead:15,every:15,max:10}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+// runtime state
+const R={armed:false,started:false,asked:0,next:0,step:-1,song:0,arrived:[],lastAsk:0,fast:false,speaking:false};
+
+/* ---------- tabs ---------- */
+const TABS=[["party","Party details"],["games","Games"],["order","Order of events"],["songs","Playlist"],["log","Party log"]];
+$("tabs").innerHTML=TABS.map(([k,l])=>`<button role="tab" data-k="${k}" aria-selected="${k=="party"}">${l}</button>`).join("");
+const show=k=>{TABS.forEach(([t])=>{$("s-"+t).hidden=t!==k});document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k))};
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.k)});
+
+/* ---------- party details ---------- */
+$("age").innerHTML=AGES.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+if(!S.when){const d=new Date(Date.now()+60*MIN);d.setMinutes(0,0,0);S.when=localISO(d)}
+function localISO(d){const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
+const RM={rLead:"lead",rEvery:"every",rMax:"max"};
+const remNote=()=>{const m=S.rem;$("remNote").textContent=`Gemi asks "Shall we start the games?" from ${m.lead} minutes before the start time, every ${m.every} minutes, up to ${m.max} times, and stops as soon as you say "Gemi, start the games". Party mode has to be on for this. Changes apply next time you press Start party mode.`};
+Object.entries(RM).forEach(([id,k])=>{$(id).value=S.rem[k];$(id).addEventListener("input",()=>{const v=Math.round(+$(id).value);if(v>=(k=="lead"?0:1)){S.rem[k]=v;save();remNote()}})});remNote();
+$("kid").value=S.kid;$("when").value=S.when;$("guests").value=S.guests;$("age").value=S.age;
+["kid","when","guests","age"].forEach(id=>$(id).addEventListener("input",()=>{S[id]=id=="guests"?+$(id).value||0:$(id).value;save();if(id=="age")renderGames();renderOrder();renderStatus();title()}));
+const title=()=>{$("title").textContent=S.kid?`${S.kid}'s birthday party`:"Let's get the party going"};
+
+$("cmds").innerHTML=[
+["Here is Shravya","Welcomes the guest by name and asks them to be seated. Works without saying Gemi. \"Here are Riya and Kabir\" works too."],
+["Gemi, start the games","Stops the reminders and announces the first game."],
+["Yes / Yes, let's start","Right after Gemi asks \"Shall we start the games?\", this also starts them."],
+["Gemi, next","Moves to the next item. If it's a game, Gemi runs it."],
+["Gemi, play musical chairs","Gemi runs any game by name: rules, music, rounds and timer."],
+["Gemi, pause / resume / skip / stop the game","Controls the game Gemi is running."],
+["Gemi, what's next?","Tells you what's coming up."],
+["Gemi, play a song","Announces the next song from your playlist."],
+["Gemi, how many guests?","Says how many have arrived out of the expected count."],
+["Gemi, stop asking","Pauses the start-the-games reminders."]
+].map(([a,b])=>`<div><b>"${a}"</b>${b}</div>`).join("");
+
+/* ---------- games ---------- */
+function renderGames(){
+  const list=GAMES.filter(g=>g.a.includes(S.age));
+  const al=AGES.find(a=>a[0]==S.age)[1].toLowerCase();
+  $("gamesLead").textContent=`Suggested for ${al} and about ${S.guests||"your"} guests. Tick the ones you'd like to host. Durations and gaps are Gemi's estimates; the gap is time to reset or clean up before the next game.`;
+  $("games").innerHTML=list.map(g=>{const on=S.games.includes(g.id);return `<label class="card${on?" on":""}"><div class="top"><h3>${g.n}</h3><input type="checkbox" data-g="${g.id}"${on?" checked":""}></div><p>${g.h}</p><div class="meta"><span>${g.d} min</span><span>${g.g} min gap after</span></div><div class="mat">Needs: ${g.m.join(", ")}</div><button class="ghost" data-play="${g.id}">Let Gemi run it now</button></label>`}).join("");
+  renderKit();
+}
+$("games").addEventListener("change",e=>{const id=e.target.dataset.g;if(!id)return;S.games=e.target.checked?[...S.games,id]:S.games.filter(x=>x!==id);syncOrder();save();renderGames();renderOrder()});
+function renderKit(){
+  const items=[...new Set(GAMES.filter(g=>S.games.includes(g.id)).flatMap(g=>g.m))].filter(x=>x!=="Nothing needed");
+  $("kit").innerHTML=items.length?items.map(i=>`<li>${esc(i)}</li>`).join(""):"<li>Pick some games to see what you'll need.</li>";
+}
+
+/* ---------- order ---------- */
+function syncOrder(){
+  const want=[...FIXED.map(f=>f.id),...S.games];
+  S.order=S.order.filter(id=>want.includes(id));
+  want.forEach(id=>{if(!S.order.includes(id)){
+    if(id.startsWith("x-")){const i=FIXED.findIndex(f=>f.id==id);S.order.splice(i==0?0:S.order.length,0,id)}
+    else{const c=S.order.indexOf("x-cake");S.order.splice(c<0?S.order.length:c,0,id)}
+  }});
+}
+const item=id=>{const f=FIXED.find(x=>x.id==id),g=GAMES.find(x=>x.id==id),b=f?{n:f.n,d:f.d,g:0,game:false}:g?{n:g.n,d:g.d,g:g.g,game:true}:null;if(!b)return null;const o=S.dur[id]||{};return{...b,d:o.d??b.d,g:o.g??b.g,def:b}};
+function timeline(){
+  let t=new Date(S.when).getTime();if(isNaN(t))t=Date.now();
+  return S.order.map((id,i)=>{const it=item(id);if(!it)return null;const r={id,...it,start:t};t+=it.d*MIN;
+    r.gap=i<S.order.length-1?it.g:0;t+=r.gap*MIN;r.end=t;return r}).filter(Boolean);
+}
+const hm=ms=>new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const COLORS=["#0b7a75","#ffd23f","#ff4f6d","#3aa6e0","#8bc34a","#f39c12"];
+function renderOrder(){
+  const tl=timeline();const total=tl.reduce((a,r)=>a+r.d+r.gap,0);
+  $("orderLead").textContent=`Move items up or down and change any minutes or gaps. Times are worked out from the party start. Total: about ${Math.floor(total/60)} h ${total%60} min, ending around ${tl.length?hm(tl[tl.length-1].end):"-"}.`;
+  $("bar").innerHTML=tl.map((r,i)=>`<b title="${esc(r.n)}" style="width:${(r.d+r.gap)/total*100}%;background:${COLORS[i%COLORS.length]}"></b>`).join("");
+  $("order").innerHTML=tl.map((r,i)=>`<li class="${i==R.step?"now":i<R.step?"done":""}"><span class="t">${hm(r.start)}</span><div><b>${esc(r.n)}</b><div class="tm"><label>Minutes <input type="number" min="0" max="300" data-e="d" data-id="${r.id}" value="${r.d}"></label><label>Gap after <input type="number" min="0" max="120" data-e="g" data-id="${r.id}" value="${r.g}"></label>${S.dur[r.id]?`<button class="ghost" data-reset="${r.id}">Reset</button>`:""}</div></div><div class="mv"><button class="ghost" data-mv="-1" data-i="${i}" aria-label="Move ${esc(r.n)} up">▲</button><button class="ghost" data-mv="1" data-i="${i}" aria-label="Move ${esc(r.n)} down">▼</button></div></li>`).join("");
+}
+$("order").addEventListener("change",e=>{const x=e.target;if(!x.dataset.e)return;const v=Math.max(0,Math.round(+x.value||0));S.dur[x.dataset.id]={...S.dur[x.dataset.id],[x.dataset.e]:v};save();renderOrder()});
+$("order").addEventListener("click",e=>{const z=e.target.closest("button[data-reset]");if(z){delete S.dur[z.dataset.reset];save();renderOrder();return}const b=e.target.closest("button[data-mv]");if(!b)return;const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=S.order.length)return;[S.order[i],S.order[j]]=[S.order[j],S.order[i]];save();renderOrder()});
+
+/* ---------- songs ---------- */
+const allSongs=()=>[...SONGS,...S.custom];
+function renderSongs(){
+  $("songs").innerHTML=allSongs().map((s,i)=>{const on=S.songs.includes(s);return `<label class="card${on?" on":""}"><div class="top"><h3>${esc(s)}</h3><input type="checkbox" data-s="${i}"${on?" checked":""}></div></label>`}).join("");
+}
+$("songs").addEventListener("change",e=>{const s=allSongs()[+e.target.dataset.s];if(s==null)return;S.songs=e.target.checked?[...S.songs,s]:S.songs.filter(x=>x!==s);save();renderSongs()});
+$("addSong").addEventListener("submit",e=>{e.preventDefault();const v=$("newSong").value.trim();if(!v)return;S.custom.push(v);S.songs.push(v);$("newSong").value="";save();renderSongs()});
+
+/* ---------- log ---------- */
+function log(who,text){S.log.unshift({who,text,t:Date.now()});S.log=S.log.slice(0,200);save();renderLog()}
+function renderLog(){$("log").innerHTML=S.log.map(l=>`<li class="${l.who=="you"?"me":""}"><small>${hm(l.t)} · ${l.who=="you"?"You":"Gemi"}</small>${esc(l.text)}</li>`).join("")||"<li>Nothing yet.</li>"}
+$("clearLog").addEventListener("click",()=>{S.log=[];save();renderLog()});
+$("resetAll").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
+
+/* ---------- voice out ---------- */
+let tts=null;
+function speak(text,quiet){
+  $("bubble").textContent=text;if(!quiet)log("gemi",text);
+  const orb=$("orb");orb.classList.add("talk");
+  return new Promise(res=>{let fin=false;
+  const done=()=>{if(fin)return;fin=true;orb.classList.remove("talk");setTimeout(()=>R.speaking=false,800);res()};
+  R.speaking=true;
+  if("speechSynthesis" in window){
+    try{const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1.15;u.onend=done;u.onerror=()=>{tryTts(text,done)};speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(done,text.length*90+1500);return}catch(e){}
+  }
+  tryTts(text,done);});
+}
+function tryTts(text,done){if(!tts){done();return}tts.speak(text).catch(()=>{}).finally(done)}
+
+/* ---------- voice in ---------- */
+let dict=null;
+function startMic(){
+  if(!dict){$("heard").textContent="Voice input isn't available in this browser. Type commands in the box instead (Chrome or the Claude desktop app supports voice).";return}
+  dict.start().catch(err=>{const r=err&&err.code||err&&err.message||err;$("heard").textContent=r=="not_granted"?"Microphone not allowed. You can still type commands.":"Couldn't start listening. Tap Resume listening to try again.";$("mic").hidden=false});
+}
+function wireDict(){
+  dict.onPartial(({text})=>{$("heard").textContent="Hearing: "+text});
+  dict.onFinal(({text})=>{if(!R.speaking)handle(text,true)});
+  dict.onState(({state})=>{const on=state=="listening";$("orb").classList.toggle("listen",on);$("mic").hidden=on||!R.armed;if(!on&&R.armed)$("heard").textContent="Gemi stopped listening. Tap Resume listening.";renderStatus()});
+}
+
+/* ---------- brain ---------- */
+function handle(raw,voice){
+  const t=raw.toLowerCase().replace(/[^a-z0-9' ]+/g," ").replace(/\s+/g," ").trim();
+  if(!t)return;
+  log("you",raw);$("heard").textContent="Heard: "+raw;
+
+  // welcome: "here is X", "here's X", "here are X and Y", "X is here"
+  let m=t.match(/\b(?:here is|here's|heres|here are|say hi to|say hello to)\s+(.+)/)||t.match(/^(.+?)\s+(?:is|are|has|have) (?:here|arrived)\b/);
+  if(m){
+    const names=m[1].replace(WAKE,"").replace(/\b(gemi|please|now|everyone)\b/g,"").split(/\s*(?:,| and | & )\s*/).map(s=>s.trim().split(" ").slice(0,2).join(" ")).filter(s=>s&&!/^(the|a|my)$/.test(s)).map(cap);
+    if(names.length){welcome(names);return}
+  }
+  const woke=WAKE.test(t);
+  if(woke&&G.id){
+    if(/\b(stop|end|finish)\b.*\bgame\b|\bgame over\b/.test(t)){stopGame(false);return}
+    if(/\b(pause|wait|hold on)\b/.test(t)){pauseGame(true);return}
+    if(/\b(resume|continue|carry on|go on)\b/.test(t)){pauseGame(false);return}
+    if(/\b(skip|next round|another|next word|next question)\b/.test(t)){G.skip=true;speak("Okay, next one!",true);return}
+  }
+  if(woke){const pick=GAMES.find(g=>t.includes(g.n.toLowerCase().split(/[ /]/)[0].replace(/[^a-z]/g,""))&&/\b(play|start|conduct|run|let'?s)\b/.test(t));
+    if(pick&&!/\bsong|music\b/.test(t.replace(/musical/,""))){R.started=true;const i=S.order.indexOf(pick.id);if(i>=0)R.step=i;renderOrder();renderStatus();conduct(pick.id,(item(pick.id)||pick).d,"");return}}
+  const recentAsk=Date.now()-R.lastAsk<90000&&!R.started;
+  if((woke||recentAsk)&&/\b(start|begin)\b.*\bgames?\b|\blet'?s (start|begin|play)\b|\bstart the party\b/.test(t)){startGames();return}
+  if(recentAsk&&/^(yes|yeah|yep|sure|ok|okay|go ahead|yes please)\b/.test(t)){startGames();return}
+  if(recentAsk&&/^(no|not yet|wait|later)\b/.test(t)){speak(`No problem, I'll check again in ${S.rem.every} minutes.`);return}
+  if(!woke){if(!voice)speak("Say Gemi first so I know you're talking to me. For example, Gemi, start the games.");return}
+  if(/\bstop asking\b|\bquiet\b/.test(t)||(/\bpause\b/.test(t)&&!G.id)){R.asked=S.rem.max;speak("Okay, I'll stop asking about the games. Say Gemi, start the games whenever you're ready.");renderStatus();return}
+  if(/\bwhat'?s next\b|\bwhat is next\b|\bwhat now\b/.test(t)){const tl=timeline();const n=tl[R.step+1];speak(n?`Next up is ${n.n}, about ${n.d} minutes.`:"That was the last item. What a party!");return}
+  if(/\bnext\b|\bmove on\b|\bdone\b/.test(t)){nextStep();return}
+  if(/\b(song|music|sing|playlist)\b/.test(t)){playSong();return}
+  if(/\bhow many\b|\bguests?\b|\bwho'?s here\b/.test(t)){const n=R.arrived.length;speak(`${n} ${n==1?"guest has":"guests have"} arrived so far, out of ${S.guests} expected.`);return}
+  if(/\bgames?\b/.test(t)&&/\b(which|what|list)\b/.test(t)){const g=timeline().filter(r=>r.game).map(r=>r.n);speak(g.length?`Today's games are ${g.join(", ")}.`:"No games picked yet. Choose some in the Games tab.");return}
+  if(/\bhello\b|\bhi\b/.test(t)){speak(`Hi! I'm ready${S.kid?` for ${S.kid}'s party`:""}.`);return}
+  speak("Sorry, I didn't catch that. You can say start the games, next, what's next, play a song, or how many guests.");
+}
+function welcome(names){
+  names.forEach(n=>{if(!R.arrived.includes(n))R.arrived.push(n)});
+  const who=names.length>1?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names[0];
+  const seat=names.length>1?"please have a seat":"please have a seat";
+  const extra=R.started?" Come and join the fun!":S.kid?` ${S.kid} is so happy you came.`:"";
+  speak(`Welcome ${who}! So lovely to see you, ${seat}.${extra}`);
+  renderStatus();confetti();
+}
+function startGames(){
+  R.started=true;R.asked=Math.max(R.asked,0);
+  const tl=timeline();const first=tl.findIndex(r=>r.game);
+  if(first<0){speak("Let's start! You haven't picked any games yet, so choose some in the Games tab.");renderStatus();return}
+  R.step=first;const g=tl[first];
+  confetti();renderOrder();renderStatus();
+  conduct(g.id,g.d,"Yay, let's start the games! ");
+}
+function nextStep(){
+  const tl=timeline();R.step++;
+  if(R.step>=tl.length){R.step=tl.length;speak("That's everything on the list. Thank you for coming, everyone!");renderOrder();return}
+  const r=tl[R.step];const gg=GAMES.find(x=>x.id==r.id);stopGame(true);
+  if(r.id=="x-cake"){speak(`Time for the cake! Everyone gather round${S.kid?` for ${S.kid}`:""}.`+(S.songs[0]?` Get ready to play ${S.songs[0]}.`:""))}
+  else if(gg){R.started=true;renderOrder();renderStatus();conduct(gg.id,r.d,"Next up! ");return}
+  else speak(`Next up: ${r.n}, about ${r.d} minutes.`);
+  if(r.id.startsWith("x-")||gg)R.started=true;
+  renderOrder();renderStatus();
+}
+function playSong(){
+  if(!S.songs.length){speak("Your playlist is empty. Pick some songs in the Playlist tab.");return}
+  const s=S.songs[R.song%S.songs.length];R.song++;
+  speak(`Music time! Please play ${s}.`);
+}
+
+/* ---------- game host ---------- */
+const KIND={"musical-chairs":"music","freeze-dance":"music","pass-parcel":"music",simon:"simon",quiz:"quiz","dumb-c":"words",pictionary:"words",tambola:"tambola",antakshari:"letters"};
+const STOPS={"musical-chairs":["Stop! Grab a chair!","Freeze the music! Sit down, quick!","Stop! Find a chair!"],"freeze-dance":["Freeze!","Statues! Nobody move!","Freeze! I'm watching for wobbles!"],"pass-parcel":["Stop! Whoever has the parcel, unwrap one layer!","Stop passing! Open a layer!"]};
+const RESUME={"musical-chairs":"Musical chairs: take one chair away, whoever is out can cheer! Music on, walk around!","freeze-dance":"Anyone who moved sits out. Music on, dance!","pass-parcel":"Music on, keep passing!"};
+const SIMON=["touch your nose","jump three times","clap your hands","touch your toes","spin around","hop on one foot","pat your head","wave both hands","make a funny face","stand like a flamingo","rub your tummy","touch your ears","march on the spot","sit down","stand up","flap like a bird","roar like a lion","give a thumbs up"];
+const QUIZ=[["How many legs does a spider have?","Eight"],["What colour do you get by mixing blue and yellow?","Green"],["Which animal is called the king of the jungle?","The lion"],["How many days are there in a week?","Seven"],["What is the biggest planet in our solar system?","Jupiter"],["Which bird can copy human words?","The parrot"],["What do bees make?","Honey"],["How many colours are in a rainbow?","Seven"],["What is frozen water called?","Ice"],["Which is the fastest land animal?","The cheetah"],["How many continents are there?","Seven"],["What is the national animal of India?","The tiger"],["Which planet is called the red planet?","Mars"],["How many sides does a triangle have?","Three"],["What do caterpillars turn into?","Butterflies"],["Which ocean is the largest?","The Pacific Ocean"],["What is 5 plus 7?","Twelve"],["Which animal has a trunk?","The elephant"],["Where do penguins live, the north pole or the south?","Mostly the south"],["How many hours are there in a day?","Twenty four"],["What is the opposite of hot?","Cold"],["Which fruit keeps the doctor away?","An apple"],["What is the capital of India?","New Delhi"],["How many players are in a cricket team?","Eleven"],["What gas do plants breathe in?","Carbon dioxide"]];
+const WORDS=["Elephant","Brushing teeth","Swimming","Birthday cake","Cricket","Monkey","Superhero","Aeroplane","Ice cream","Dancing","Snake","Football","Rainbow","Train","Butterfly","Kangaroo","Cooking","Sleeping","Robot","Guitar","Rocket","Fish","Umbrella","Teacher","Sun","Car","Pizza","Balloon","Doctor","Chicken","Kite","Tree","Clock","Penguin","Rabbit","Book","Bicycle","Phone","Lion","Dragon"];
+const G={id:null,tok:0,paused:false,skip:false,end:0};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+async function wait(ms,show){let left=ms;const tok=G.tok;
+  while(left>0){if(tok!==G.tok)throw"stop";if(G.skip){G.skip=false;break}await sleep(200);if(!G.paused){left-=200;G.end=Math.max(G.end,0)}
+    if(show)$("gTime").textContent=Math.ceil(left/1000)+" s";}
+  if(show)$("gTime").textContent="";if(tok!==G.tok)throw"stop";}
+async function say(text){const tok=G.tok;await speak(text);if(tok!==G.tok)throw"stop";while(G.paused){await sleep(300);if(tok!==G.tok)throw"stop"}}
+const left=()=>G.end-Date.now();
+function panel(on){$("game").hidden=!on;if(!on){$("gBig").textContent="";$("gTime").textContent="";$("gSmall").textContent=""}}
+function big(t,small){$("gBig").textContent=t;$("gSmall").textContent=small||""}
+
+/* simple party beat with Web Audio, so Gemi can run music games without a speaker app */
+let AC=null,beatT=null;
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+function tone(f,t,len,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(type=="sine"&&f<120)o.frequency.exponentialRampToValueAtTime(40,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)}
+const MEL=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,659,587];
+function beat(on){clearInterval(beatT);beatT=null;if(!on||!AC)return;let i=0;const step=()=>{if(G.paused)return;const t=AC.currentTime+.05;if(i%2==0)tone(110,t,.25,"sine",.9);if(i%2==1)tone(3000,t,.05,"square",.05);tone(MEL[i%MEL.length],t,.2,"triangle",.18);i++};step();beatT=setInterval(step,250)}
+
+async function conduct(id,mins,pre){
+  stopGame(true);const g=GAMES.find(x=>x.id==id);if(!g)return;
+  const tok=++G.tok;G.id=id;G.paused=false;G.skip=false;G.end=Date.now()+mins*MIN;
+  $("gName").textContent=g.n;$("gPause").textContent="Pause";panel(true);big("Get ready!");renderStatus();
+  try{
+    await say(`${pre}Let's play ${g.n}! ${g.h} We'll play for about ${mins} minutes.`);
+    const k=KIND[id]||"timed";
+    if(k=="music"){let n=0;await say(id=="musical-chairs"?"Everyone, walk around the chairs while the music plays. Ready? Music on!":id=="freeze-dance"?"Dance while the music plays. When it stops, freeze! Music on!":"Keep passing the parcel while the music plays. Music on!");
+      while(left()>0){n++;big(id=="freeze-dance"?"Dance!":id=="pass-parcel"?"Pass!":"Walk!","Round "+n);beat(true);await wait(8000+Math.random()*12000);beat(false);big("STOP!","Round "+n);
+        await say(rnd(STOPS[id]));await wait(id=="musical-chairs"?12000:id=="pass-parcel"?12000:6000,true);if(left()>0)await say(RESUME[id])}}
+    else if(k=="simon"){await say("Listen carefully. Only do it if I say Simon says! Here we go.");
+      while(left()>0){const a=rnd(SIMON),s=Math.random()<.7,line=(s?"Simon says ":"")+a+"!";big(line);await say(line);await wait(s?4000:5000)}}
+    else if(k=="quiz"){let n=0;for(const [q,a] of shuffle(QUIZ)){if(left()<=0)break;n++;big("Question "+n,q);await say(`Question ${n}. ${q}`);await wait(15000,true);big(a,"Answer");await say("The answer is "+a+"!");await wait(3000)}}
+    else if(k=="words"){const act=id=="pictionary"?"draw":"act";for(const w of shuffle(WORDS)){if(left()<=0)break;big("Get ready","Next player, come to the screen");
+        await say(`Next player, come and look at the screen. Everyone else, close your eyes!`);await wait(3000);big(w,"Only the player looks!");await wait(4000);big("Go!","Word hidden");
+        await say(`Eyes open! ${act=="draw"?"Start drawing":"Start acting"}. You have 60 seconds. Go!`);await wait(60000,true);big(w,"The word was");await say(`Time's up! The word was ${w}.`);await wait(5000)}}
+    else if(k=="tambola"){await say("Get your tickets and pens ready. Eyes down!");const called=[];for(const n of shuffle(Array.from({length:90},(_,i)=>i+1))){if(left()<=0)break;called.push(n);big(String(n),"Called: "+called.length+" of 90");
+        await say(n<10?`Single number ${n}.`:`${String(n).split("").join(" and ")}, ${n}.`);await wait(7000)}}
+    else if(k=="letters"){await say("Split into two teams. Each team sings a song starting with the letter I call.");let team=1;
+      while(left()>0){const L=rnd("ABCDEGHJKLMNPRSTY".split(""));big(L,"Team "+team);await say(`Team ${team}, sing a song starting with ${L}. 30 seconds!`);await wait(30000,true);await say("Time!");team=team==1?2:1;await wait(2000)}}
+    else{await say("Ready... steady... go!");big("GO!");
+      while(left()>0){const l=left();if(l>60000){await wait(Math.min(l-60000,30000),false);big(Math.ceil(left()/60000)+" min left")}else{await say("One minute left!");await wait(l,true);break}}}
+    await say(`Time's up! That's the end of ${g.n}. Give everyone a big clap!`);
+    const tl=timeline(),i=tl.findIndex(r=>r.id==id),nx=tl[i+1];
+    if(i>=0&&tl[i].gap)await say(`Let's take a ${tl[i].gap} minute break.`+(nx?` After that, ${nx.n}. Say Gemi, next when you're ready.`:""));
+    else if(nx)await say(`Next up is ${nx.n}. Say Gemi, next when you're ready.`);
+  }catch(e){if(e!=="stop")console.error(e)}
+  if(tok===G.tok){beat(false);G.id=null;panel(false);renderStatus()}
+}
+function stopGame(silent){if(!G.id&&silent)return;G.tok++;G.paused=false;beat(false);const was=G.id;G.id=null;panel(false);renderStatus();
+  if(!silent&&was)speak("Okay, game stopped. Say Gemi, next when you're ready.")}
+function pauseGame(p){if(!G.id)return;G.paused=p;$("gPause").textContent=p?"Resume":"Pause";if(p){G.pauseAt=Date.now();speak("Game paused.",true)}else{G.end+=Date.now()-(G.pauseAt||Date.now());speak("And we're back!",true)}}
+
+/* ---------- reminder loop ---------- */
+function schedule(fast){
+  R.fast=fast;R.asked=0;R.started=false;R.step=-1;
+  const unit=(fast?1000:MIN)*S.rem.every;
+  R.unit=unit;
+  if(fast)R.next=Date.now()+3000;
+  else{const t=new Date(S.when).getTime()-S.rem.lead*MIN;R.next=isNaN(t)?Date.now():t;
+    // if we're already past the window start, ask at the next 15-minute step (or now)
+    while(R.next+unit<Date.now()&&R.asked<S.rem.max){R.next+=unit;R.asked++}
+    if(R.next<Date.now())R.next=Date.now()+2000;}
+}
+function tick(){
+  if(R.armed&&!R.started&&R.asked<S.rem.max&&Date.now()>=R.next){
+    R.asked++;R.lastAsk=Date.now();R.next+=R.unit;
+    speak(R.asked==1?`${S.kid?S.kid+"'s party":"The party"} is about to begin. Shall we start the games?`:"Shall we start the games?");
+  }
+  renderStatus();
+}
+setInterval(tick,1000);
+
+function renderStatus(){
+  const p=[];
+  p.push(R.armed?(R.fast?"Test mode: minutes run as seconds":"Party mode on"):"Party mode off");
+  if(R.armed&&!R.started&&R.asked<S.rem.max){const s=Math.max(0,Math.round((R.next-Date.now())/1000));p.push(`Next "start the games?" in ${s>90?Math.round(s/60)+" min":s+" s"}`)}
+  if(G.id)p.push("Playing: "+GAMES.find(x=>x.id==G.id).n);
+  if(R.armed)p.push(R.started?"Games started":`Asked ${R.asked} of ${S.rem.max}`);
+  p.push(`Guests here: ${R.arrived.length} / ${S.guests}`);
+  $("status").innerHTML=p.map(x=>`<span class="pill">${esc(x)}</span>`).join("");
+}
+
+/* ---------- controls ---------- */
+function arm(fast){
+  R.armed=true;schedule(fast);startMic();
+  $("arm").textContent="Restart party mode";
+  speak(fast?`Test mode on. I'll ask about the games every ${S.rem.every} seconds, up to ${S.rem.max} times.`:`Party mode is on. I'm listening. I'll start asking about the games at ${hm(new Date(S.when).getTime()-S.rem.lead*MIN)}.`);
+}
+$("arm").addEventListener("click",()=>{audio();arm(false)});
+$("gPause").addEventListener("click",()=>{audio();pauseGame(!G.paused)});
+$("gSkip").addEventListener("click",()=>{G.skip=true});
+$("gStop").addEventListener("click",()=>stopGame(false));
+$("games").addEventListener("click",e=>{const b=e.target.closest("button[data-play]");if(!b)return;e.preventDefault();audio();const id=b.dataset.play;R.started=true;const i=S.order.indexOf(id);if(i>=0)R.step=i;renderOrder();renderStatus();conduct(id,(item(id)||{d:10}).d,"")});
+$("demo").addEventListener("click",()=>{audio();arm(true)});
+$("mic").addEventListener("click",startMic);
+$("sayForm").addEventListener("submit",e=>{e.preventDefault();audio();const v=$("sayIn").value.trim();if(v){handle(v,false);$("sayIn").value=""}});
+
+/* ---------- confetti ---------- */
+function confetti(){
+  const svg=$("conf");const w=svg.clientWidth||800,h=svg.clientHeight||400;
+  svg.setAttribute("viewBox",`0 0 ${w} ${h}`);
+  svg.innerHTML=Array.from({length:46},(_,i)=>{const x=Math.random()*w,y=Math.random()*h,c=["#ffd23f","#ff4f6d","#ffffff","#3aa6e0"][i%4],r=Math.random()*180;return i%3?`<rect x="${x}" y="${y}" width="10" height="5" rx="2" fill="${c}" transform="rotate(${r} ${x} ${y})"/>`:`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`}).join("");
+}
+const cro=new ResizeObserver(confetti);cro.observe($("conf"));
+
+/* ---------- init ---------- */
+syncOrder();save();title();renderGames();renderOrder();renderSongs();renderLog();renderStatus();
+// Browser speech recognition, used when the page is opened on its own (outside claude.ai)
+function localRec(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  const h={p:()=>{},f:()=>{},s:()=>{}};let rec=null,want=false;
+  const make=()=>{rec=new SR();rec.lang="en-IN";rec.continuous=true;rec.interimResults=true;
+    rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];(r.isFinal?h.f:h.p)({text:r[0].transcript})}};
+    rec.onstart=()=>h.s({state:"listening"});
+    rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){want=false;h.s({state:"idle",reason:"not_granted"})}};
+    rec.onend=()=>{if(want){try{rec.start();return}catch(x){}}h.s({state:"idle",reason:"stopped"})}};
+  return{start(){want=true;if(!rec)make();try{rec.start()}catch(x){}return Promise.resolve()},
+    stop(){want=false;rec&&rec.stop();return Promise.resolve()},
+    onPartial(f){h.p=f},onFinal(f){h.f=f},onState(f){h.s=f}};
+}
+if(window.claude&&claude.use){
+  claude.use("dictation").then(d=>{dict=d||localRec();if(dict)wireDict()}).catch(()=>{});
+  claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+}else{dict=localRec();if(dict)wireDict()}
+}
+</script>
+</body>
+</html>
