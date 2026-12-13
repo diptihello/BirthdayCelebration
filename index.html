@@ -117,6 +117,7 @@ ol.order li.done{opacity:.55}
     <div class="ctrl">
       <button id="arm">Start party mode</button>
       <button id="mic" class="ghost" hidden>Resume listening</button>
+      <button id="cakeBtn" class="ghost">Cake cutting</button>
       <button id="demo" class="ghost">Test the reminders (fast)</button>
     </div>
     <div class="game" id="game" hidden>
@@ -250,7 +251,7 @@ $("cmds").innerHTML=[
 ["Gemi, pause / resume / skip / stop the game","Controls the game Gemi is running."],
 ["Gemi, what's next?","Tells you what's coming up."],
 ["Gemi, play a song","Plays Happy Birthday itself, or tells you which playlist song to play."],
-["Gemi, cake time","Jumps to cake cutting: candles, Happy Birthday tune, wish and cut."],
+["Cut the cake / Cake cutting","Starts cake cutting any time: candles, Happy Birthday tune, wish and cut. Or press the Cake cutting button."],
 ["Gemi, how many guests?","Says how many have arrived out of the expected count."],
 ["Gemi, stop asking","Pauses the start-the-games reminders."]
 ].map(([a,b])=>`<div><b>"${a}"</b>${b}</div>`).join("");
@@ -355,7 +356,7 @@ function handle(raw,voice){
     if(/\b(resume|continue|carry on|go on)\b/.test(t)){pauseGame(false);return}
     if(/\b(skip|next round|another|next word|next question)\b/.test(t)){G.skip=true;speak("Okay, next one!",true);return}
   }
-  if(woke&&/\bcake\b/.test(t)){const i=S.order.indexOf("x-cake");if(i>=0){R.step=timeline().findIndex(x=>x.id=="x-cake")-1;nextStep();return}}
+  if((woke&&/\b(cake|cutting)\b/.test(t))||/\b(cut the cake|cake cutting|cake time|start the cake|cake cut)\b/.test(t)){cakeNow();return}
   if(woke&&/\bhappy birthday\b/.test(t)&&/\b(play|sing)\b/.test(t)){audio();singNow();return}
   if(woke){const pick=GAMES.find(g=>t.includes(g.n.toLowerCase().split(/[ /]/)[0].replace(/[^a-z]/g,""))&&/\b(play|start|conduct|run|let'?s)\b/.test(t));
     if(pick&&!/\bsong|music\b/.test(t.replace(/musical/,""))){R.started=true;const i=S.order.indexOf(pick.id);if(i>=0)R.step=i;renderOrder();renderStatus();conduct(pick.id,(item(pick.id)||pick).d,"");return}}
@@ -427,7 +428,9 @@ function big(t,small){$("gBig").textContent=t;$("gSmall").textContent=small||""}
 
 /* simple party beat with Web Audio, so Gemi can run music games without a speaker app */
 let AC=null,beatT=null;
-function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!="running")AC.resume()}catch(e){}}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,audio,true));
+function cakeNow(){audio();if(!S.order.includes("x-cake"))syncOrder();R.step=timeline().findIndex(x=>x.id=="x-cake")-1;nextStep()}
 function tone(f,t,len,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(type=="sine"&&f<120)o.frequency.exponentialRampToValueAtTime(40,t+len);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)}
 const MEL=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,659,587];
 function beat(on){clearInterval(beatT);beatT=null;if(!on||!AC)return;let i=0;const step=()=>{if(G.paused)return;const t=AC.currentTime+.05;if(i%2==0)tone(110,t,.25,"sine",.9);if(i%2==1)tone(3000,t,.05,"square",.05);tone(MEL[i%MEL.length],t,.2,"triangle",.18);i++};step();beatT=setInterval(step,250)}
@@ -466,7 +469,8 @@ function finish(tok,auto){if(tok!==G.tok)return;beat(false);G.id=null;panel(fals
 /* Happy Birthday tune (traditional melody, public domain) played with Web Audio */
 const HB=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
 async function birthdayTune(times){
-  if(!AC){await say("Happy birthday to you! Happy birthday to you!");return}
+  audio();if(AC&&AC.state!="running"){try{await AC.resume()}catch(e){}}
+  if(!AC||AC.state!="running"){await say("Happy birthday to you! Happy birthday to you!");return}
   const b=.45;let t=AC.currentTime+.2;
   for(let k=0;k<times;k++){for(const [f,d] of HB){tone(f,t,d*b*.95,"triangle",.3);tone(f/2,t,d*b*.95,"sine",.15);t+=d*b}t+=b}
   await wait((t-AC.currentTime)*1000);
@@ -478,7 +482,7 @@ async function runFixed(r){
   try{
     if(r.id=="x-cake"){
       big("Cake time!");await say(`It's cake time! Everyone, gather round the table. Bring out the cake and light the candles!`);
-      big("Light the candles","Gemi starts the song in 15 seconds");await wait(15000,true);
+      big("Light the candles","Gemi starts the song in 8 seconds");await wait(8000,true);
       await say("Ready? Let's all sing Happy Birthday together!");big("Sing along!","Happy Birthday to You");await birthdayTune(2);
       await say(`Make a wish${kid}, and blow out the candles!`);big("Make a wish!");await wait(5000);
       confetti();big("Cut the cake!");await say(`Hip hip hooray! Happy birthday${kid}! Now let's cut the cake!`);
@@ -534,6 +538,7 @@ function arm(fast){
 }
 $("arm").addEventListener("click",()=>{audio();arm(false)});
 $("gPause").addEventListener("click",()=>{audio();pauseGame(!G.paused)});
+$("cakeBtn").addEventListener("click",cakeNow);
 $("gSkip").addEventListener("click",()=>{G.skip=true});
 $("gStop").addEventListener("click",()=>stopGame(false));
 $("games").addEventListener("click",e=>{const b=e.target.closest("button[data-play]");if(!b)return;e.preventDefault();audio();const id=b.dataset.play;R.started=true;const i=S.order.indexOf(id);if(i>=0)R.step=i;renderOrder();renderStatus();conduct(id,(item(id)||{d:10}).d,"")});
