@@ -354,7 +354,7 @@ function handle(raw,voice){
     if(/\b(stop|end|finish)\b.*\bgame\b|\bgame over\b/.test(t)){stopGame(false);return}
     if(/\b(pause|wait|hold on)\b/.test(t)){pauseGame(true);return}
     if(/\b(resume|continue|carry on|go on)\b/.test(t)){pauseGame(false);return}
-    if(/\b(skip|next round|another|next word|next question)\b/.test(t)){G.skip=true;speak("Okay, next one!",true);return}
+    if(GAMES.some(x=>x.id==G.id)&&/\b(skip|next round|another|next word|next question)\b/.test(t)){G.skip=true;speak("Okay, next one!",true);return}
   }
   if((woke&&/\b(cake|cutting)\b/.test(t))||/\b(cut the cake|cake cutting|cake time|start the cake|cake cut)\b/.test(t)){cakeNow();return}
   if(woke&&/\bhappy birthday\b/.test(t)&&/\b(play|sing)\b/.test(t)){audio();singNow();return}
@@ -398,7 +398,7 @@ function nextStep(){
   if(gg)conduct(gg.id,r.d,"Next up! ");else runFixed(r);
 }
 async function singNow(){const was=G.id;stopGame(true);const tok=++G.tok;G.id="x-cake";$("gName").textContent="Happy Birthday";panel(true);big("Sing along!","Happy Birthday to You");
-  try{await birthdayTune(2)}catch(e){}if(tok===G.tok){G.id=null;panel(false);renderStatus()}}
+  try{await birthdayTune(1)}catch(e){}if(tok===G.tok){G.id=null;panel(false);renderStatus()}}
 function playSong(){
   if(!S.songs.length){speak("Your playlist is empty. Pick some songs in the Playlist tab.");return}
   const s=S.songs[R.song%S.songs.length];R.song++;
@@ -423,7 +423,7 @@ async function wait(ms,show){let left=ms;const tok=G.tok;
   if(show)$("gTime").textContent="";if(tok!==G.tok)throw"stop";}
 async function say(text){const tok=G.tok;await speak(text);if(tok!==G.tok)throw"stop";while(G.paused){await sleep(300);if(tok!==G.tok)throw"stop"}}
 const left=()=>G.end-Date.now();
-function panel(on){$("game").hidden=!on;if(!on){$("gBig").textContent="";$("gTime").textContent="";$("gSmall").textContent=""}}
+function panel(on){const g=on&&GAMES.some(x=>x.id==G.id);$("gSkip").hidden=!g;$("gStop").textContent=g?"Stop game":"Stop";$("game").hidden=!on;if(!on){$("gBig").textContent="";$("gTime").textContent="";$("gSmall").textContent=""}}
 function big(t,small){$("gBig").textContent=t;$("gSmall").textContent=small||""}
 
 /* simple party beat with Web Audio, so Gemi can run music games without a speaker app */
@@ -483,7 +483,7 @@ async function runFixed(r){
     if(r.id=="x-cake"){
       big("Cake time!");await say(`It's cake time! Everyone, gather round the table. Bring out the cake and light the candles!`);
       big("Light the candles","Gemi starts the song in 8 seconds");await wait(8000,true);
-      await say("Ready? Let's all sing Happy Birthday together!");big("Sing along!","Happy Birthday to You");await birthdayTune(2);
+      await say("Ready? Let's all sing Happy Birthday together!");big("Sing along!","Happy Birthday to You");await birthdayTune(1);
       await say(`Make a wish${kid}, and blow out the candles!`);big("Make a wish!");await wait(5000);
       confetti();big("Cut the cake!");await say(`Hip hip hooray! Happy birthday${kid}! Now let's cut the cake!`);
       const others=S.songs.filter(x=>!/happy birthday to you/i.test(x));
