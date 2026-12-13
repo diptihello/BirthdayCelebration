@@ -210,7 +210,7 @@ const GAMES=[
 {id:"craft",n:"Cupcake or mask decorating",a:["3-5","6-8","9-12"],d:20,g:10,m:["Plain cupcakes or paper masks","Icing, sprinkles or crayons and stickers","Napkins and wipes"],h:"Each child decorates their own and takes it home. Gap allows for clean-up."}];
 const SONGS=["Happy Birthday to You (traditional)","Baar Baar Din Yeh Aaye (Farz)","Tum Jiyo Hazaaron Saal (Sujata)","Happy Birthday by Stevie Wonder","Birthday by The Beatles","Birthday by Katy Perry","Celebration by Kool and the Gang","Happy by Pharrell Williams","Can't Stop the Feeling by Justin Timberlake","Best Day of My Life by American Authors","If You're Happy and You Know It (kids)","Hokey Cokey (kids)"];
 const FIXED=[{id:"x-welcome",n:"Guests arrive and settle in",d:15},{id:"x-cake",n:"Cake cutting and birthday song",d:15},{id:"x-food",n:"Food time",d:30},{id:"x-gifts",n:"Return gifts and goodbyes",d:10}];
-const WAKE=/\b(gemi|gemmy|gemmi|jemi|jemmy|jimmy|gimmy|jemmie|gemini|gami|jamie)\b/;
+const WAKE=/\b(gemi|gemma|jemma|gemmy|gemmi|jemi|jemmy|jimmy|gimmy|jemmie|gemini|gami|jamie)\b/;
 const MIN=60000, KEY="gemi-party-v1";
 
 const $=id=>document.getElementById(id);
@@ -249,7 +249,8 @@ $("cmds").innerHTML=[
 ["Gemi, play musical chairs","Gemi runs any game by name: rules, music, rounds and timer."],
 ["Gemi, pause / resume / skip / stop the game","Controls the game Gemi is running."],
 ["Gemi, what's next?","Tells you what's coming up."],
-["Gemi, play a song","Announces the next song from your playlist."],
+["Gemi, play a song","Plays Happy Birthday itself, or tells you which playlist song to play."],
+["Gemi, cake time","Jumps to cake cutting: candles, Happy Birthday tune, wish and cut."],
 ["Gemi, how many guests?","Says how many have arrived out of the expected count."],
 ["Gemi, stop asking","Pauses the start-the-games reminders."]
 ].map(([a,b])=>`<div><b>"${a}"</b>${b}</div>`).join("");
@@ -354,6 +355,8 @@ function handle(raw,voice){
     if(/\b(resume|continue|carry on|go on)\b/.test(t)){pauseGame(false);return}
     if(/\b(skip|next round|another|next word|next question)\b/.test(t)){G.skip=true;speak("Okay, next one!",true);return}
   }
+  if(woke&&/\bcake\b/.test(t)){const i=S.order.indexOf("x-cake");if(i>=0){R.step=timeline().findIndex(x=>x.id=="x-cake")-1;nextStep();return}}
+  if(woke&&/\bhappy birthday\b/.test(t)&&/\b(play|sing)\b/.test(t)){audio();singNow();return}
   if(woke){const pick=GAMES.find(g=>t.includes(g.n.toLowerCase().split(/[ /]/)[0].replace(/[^a-z]/g,""))&&/\b(play|start|conduct|run|let'?s)\b/.test(t));
     if(pick&&!/\bsong|music\b/.test(t.replace(/musical/,""))){R.started=true;const i=S.order.indexOf(pick.id);if(i>=0)R.step=i;renderOrder();renderStatus();conduct(pick.id,(item(pick.id)||pick).d,"");return}}
   const recentAsk=Date.now()-R.lastAsk<90000&&!R.started;
@@ -390,15 +393,15 @@ function nextStep(){
   const tl=timeline();R.step++;
   if(R.step>=tl.length){R.step=tl.length;speak("That's everything on the list. Thank you for coming, everyone!");renderOrder();return}
   const r=tl[R.step];const gg=GAMES.find(x=>x.id==r.id);stopGame(true);
-  if(r.id=="x-cake"){speak(`Time for the cake! Everyone gather round${S.kid?` for ${S.kid}`:""}.`+(S.songs[0]?` Get ready to play ${S.songs[0]}.`:""))}
-  else if(gg){R.started=true;renderOrder();renderStatus();conduct(gg.id,r.d,"Next up! ");return}
-  else speak(`Next up: ${r.n}, about ${r.d} minutes.`);
-  if(r.id.startsWith("x-")||gg)R.started=true;
-  renderOrder();renderStatus();
+  R.started=true;renderOrder();renderStatus();
+  if(gg)conduct(gg.id,r.d,"Next up! ");else runFixed(r);
 }
+async function singNow(){const was=G.id;stopGame(true);const tok=++G.tok;G.id="x-cake";$("gName").textContent="Happy Birthday";panel(true);big("Sing along!","Happy Birthday to You");
+  try{await birthdayTune(2)}catch(e){}if(tok===G.tok){G.id=null;panel(false);renderStatus()}}
 function playSong(){
   if(!S.songs.length){speak("Your playlist is empty. Pick some songs in the Playlist tab.");return}
   const s=S.songs[R.song%S.songs.length];R.song++;
+  if(/happy birthday to you/i.test(s)){speak("Let's all sing Happy Birthday!").then(singNow);return}
   speak(`Music time! Please play ${s}.`);
 }
 
@@ -415,7 +418,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 async function wait(ms,show){let left=ms;const tok=G.tok;
   while(left>0){if(tok!==G.tok)throw"stop";if(G.skip){G.skip=false;break}await sleep(200);if(!G.paused){left-=200;G.end=Math.max(G.end,0)}
-    if(show)$("gTime").textContent=Math.ceil(left/1000)+" s";}
+    if(show){const z=Math.ceil(left/1000);$("gTime").textContent=z>=60?Math.floor(z/60)+":"+String(z%60).padStart(2,"0"):z+" s"}}
   if(show)$("gTime").textContent="";if(tok!==G.tok)throw"stop";}
 async function say(text){const tok=G.tok;await speak(text);if(tok!==G.tok)throw"stop";while(G.paused){await sleep(300);if(tok!==G.tok)throw"stop"}}
 const left=()=>G.end-Date.now();
@@ -430,7 +433,7 @@ const MEL=[523,659,784,659,587,698,880,698,523,659,784,1047,988,784,659,587];
 function beat(on){clearInterval(beatT);beatT=null;if(!on||!AC)return;let i=0;const step=()=>{if(G.paused)return;const t=AC.currentTime+.05;if(i%2==0)tone(110,t,.25,"sine",.9);if(i%2==1)tone(3000,t,.05,"square",.05);tone(MEL[i%MEL.length],t,.2,"triangle",.18);i++};step();beatT=setInterval(step,250)}
 
 async function conduct(id,mins,pre){
-  stopGame(true);const g=GAMES.find(x=>x.id==id);if(!g)return;
+  stopGame(true);const g=GAMES.find(x=>x.id==id);if(!g)return;let auto=false;
   const tok=++G.tok;G.id=id;G.paused=false;G.skip=false;G.end=Date.now()+mins*MIN;
   $("gName").textContent=g.n;$("gPause").textContent="Pause";panel(true);big("Get ready!");renderStatus();
   try{
@@ -453,10 +456,41 @@ async function conduct(id,mins,pre){
       while(left()>0){const l=left();if(l>60000){await wait(Math.min(l-60000,30000),false);big(Math.ceil(left()/60000)+" min left")}else{await say("One minute left!");await wait(l,true);break}}}
     await say(`Time's up! That's the end of ${g.n}. Give everyone a big clap!`);
     const tl=timeline(),i=tl.findIndex(r=>r.id==id),nx=tl[i+1];
-    if(i>=0&&tl[i].gap)await say(`Let's take a ${tl[i].gap} minute break.`+(nx?` After that, ${nx.n}. Say Gemi, next when you're ready.`:""));
-    else if(nx)await say(`Next up is ${nx.n}. Say Gemi, next when you're ready.`);
+    if(i>=0&&tl[i].gap&&nx){$("gName").textContent="Break";big("Break time",`${nx.n} is next. Say "Gemi, next" to skip the break.`);await say(`Let's take a ${tl[i].gap} minute break. After that, ${nx.n}.`);await wait(tl[i].gap*MIN,true)}
+    if(i>=0)R.step=i;auto=true;
   }catch(e){if(e!=="stop")console.error(e)}
-  if(tok===G.tok){beat(false);G.id=null;panel(false);renderStatus()}
+  finish(tok,auto);
+}
+function finish(tok,auto){if(tok!==G.tok)return;beat(false);G.id=null;panel(false);renderStatus();if(auto)nextStep()}
+
+/* Happy Birthday tune (traditional melody, public domain) played with Web Audio */
+const HB=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
+async function birthdayTune(times){
+  if(!AC){await say("Happy birthday to you! Happy birthday to you!");return}
+  const b=.45;let t=AC.currentTime+.2;
+  for(let k=0;k<times;k++){for(const [f,d] of HB){tone(f,t,d*b*.95,"triangle",.3);tone(f/2,t,d*b*.95,"sine",.15);t+=d*b}t+=b}
+  await wait((t-AC.currentTime)*1000);
+}
+async function runFixed(r){
+  stopGame(true);const tok=++G.tok;let auto=false;G.id=r.id;G.paused=false;G.skip=false;G.end=Date.now()+r.d*MIN;
+  $("gName").textContent=r.n;$("gPause").textContent="Pause";panel(true);renderStatus();
+  const kid=S.kid?" "+S.kid:"";
+  try{
+    if(r.id=="x-cake"){
+      big("Cake time!");await say(`It's cake time! Everyone, gather round the table. Bring out the cake and light the candles!`);
+      big("Light the candles","Gemi starts the song in 15 seconds");await wait(15000,true);
+      await say("Ready? Let's all sing Happy Birthday together!");big("Sing along!","Happy Birthday to You");await birthdayTune(2);
+      await say(`Make a wish${kid}, and blow out the candles!`);big("Make a wish!");await wait(5000);
+      confetti();big("Cut the cake!");await say(`Hip hip hooray! Happy birthday${kid}! Now let's cut the cake!`);
+      const others=S.songs.filter(x=>!/happy birthday to you/i.test(x));
+      for(const song of others){if(left()<=0)break;big("Music",song);await say(`Music time! Please play ${song}.`);await wait(Math.min(left(),3.5*MIN),true)}
+      if(left()>0){big("Party music!","Cake and dancing");beat(true);await wait(left(),true);beat(false)}
+    }else if(r.id=="x-food"){big("Food time!");await say("Food time! Please wash your hands and enjoy the food.");await wait(left(),true)}
+    else if(r.id=="x-gifts"){big("Thank you!");await say(`Thank you all for coming${S.kid?" to "+S.kid+"'s party":""}! Please collect your return gifts on the way out.`);await wait(left(),true)}
+    else{big(r.n);await say(`Next up: ${r.n}.`);await wait(left(),true)}
+    auto=true;
+  }catch(e){if(e!=="stop")console.error(e)}
+  finish(tok,auto);
 }
 function stopGame(silent){if(!G.id&&silent)return;G.tok++;G.paused=false;beat(false);const was=G.id;G.id=null;panel(false);renderStatus();
   if(!silent&&was)speak("Okay, game stopped. Say Gemi, next when you're ready.")}
@@ -486,7 +520,7 @@ function renderStatus(){
   const p=[];
   p.push(R.armed?(R.fast?"Test mode: minutes run as seconds":"Party mode on"):"Party mode off");
   if(R.armed&&!R.started&&R.asked<S.rem.max){const s=Math.max(0,Math.round((R.next-Date.now())/1000));p.push(`Next "start the games?" in ${s>90?Math.round(s/60)+" min":s+" s"}`)}
-  if(G.id)p.push("Playing: "+GAMES.find(x=>x.id==G.id).n);
+  if(G.id)p.push("Now: "+((item(G.id)||{}).n||""));
   if(R.armed)p.push(R.started?"Games started":`Asked ${R.asked} of ${S.rem.max}`);
   p.push(`Guests here: ${R.arrived.length} / ${S.guests}`);
   $("status").innerHTML=p.map(x=>`<span class="pill">${esc(x)}</span>`).join("");
